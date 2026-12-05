@@ -105,17 +105,23 @@
             creates: /etc/apt/keyrings/bacula.gpg
           when: not bacula_keyring_stat.stat.exists
 
+        # In check mode the two tasks above create nothing, so there is no
+        # keyring to set permissions on or to verify yet.
         - name: Set permissions on Bacula keyring
           ansible.builtin.file:
             path: /etc/apt/keyrings/bacula.gpg
             mode: '0644'
-          when: not bacula_keyring_stat.stat.exists
+          when:
+            - not bacula_keyring_stat.stat.exists
+            - not ansible_check_mode
 
         - name: Verify Bacula GPG keyring was installed
           ansible.builtin.stat:
             path: /etc/apt/keyrings/bacula.gpg
           register: bacula_keyring_verify
-          failed_when: not bacula_keyring_verify.stat.exists
+          failed_when:
+            - not bacula_keyring_verify.stat.exists
+            - not ansible_check_mode
 
         - name: Remove old keyring location if present
           ansible.builtin.file:
