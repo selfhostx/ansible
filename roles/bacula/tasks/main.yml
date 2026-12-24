@@ -36,6 +36,12 @@
     - bacula-cleanup
     - packages
 
+- name: Setup SD
+  include_tasks: "setup-sd.yml"
+  when: bacula_sd_role|bool
+  tags:
+    - bacula-sd
+
 - name: Setup DIR
   include_tasks: "setup-director.yml"
   when: bacula_dir_role|bool
@@ -47,12 +53,6 @@
   when: bacula_console_role|bool
   tags:
     - bacula-console
-
-- name: Setup SD
-  include_tasks: "setup-sd.yml"
-  when: bacula_sd_role|bool
-  tags:
-    - bacula-sd
 
 - name: Setup FD
   include_tasks: "setup-fd.yml"
