@@ -34,9 +34,17 @@ Storage {
   Address = {{ bacula_sd_fqdn }}               # N.B. Use a fully qualified name here,  Do not use "localhost" !!!
   SDPort = {{ bacula_sd_port }} 
   Password = "{{ bacula_sd_password }}"
+{% if bacula_sd_autochanger_name | length > 0 %}
+  Device = {{ bacula_sd_autochanger_name }}  # Name of the autochanger in SD-config
+  Autochanger = yes
+{% else %}
   Device = {{ bacula_sd_device_name }}       # Name of the storage-device in SD-config
+{% endif %}
   Media Type = {{ bacula_sd_media_type }}
   Maximum Concurrent Jobs = {{ bacula_sd_device_max_jobs }}
+{% if bacula_dir_storage_extra_options is defined and bacula_dir_storage_extra_options | length > 0 %}
+{{ bacula_dir_storage_extra_options }}
+{% endif %}
 }
 
 # Generic catalog service

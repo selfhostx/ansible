@@ -373,6 +373,18 @@ Example: 10G x 100 Volumes means maximum capacity is ~1TB backupspace, depending
 
 see template from var "bacula_sd_device_template" (default is [storage_device_include_ringbuffer.j2](templates/storage_device_include_ringbuffer.j2)) and optional more options from var "bacula_sd_device_extra_options".
 
+### Several devices (virtual disk autochanger)
+One device mounts one volume at a time. To let jobs on different pools (or a restore) run in parallel, set an autochanger name:
+
+```yaml
+bacula_sd_autochanger_name: "FileChgr"
+bacula_sd_autochanger_device_count: 3
+```
+
+The SD then gets the devices `FileChgr-Dev1..3` (same archive device and media type, `Autochanger = yes`) plus an `Autochanger` resource, and the director's Storage uses `Device = FileChgr` with `Autochanger = yes`. Empty (default) keeps the single device `bacula_sd_device_name`.
+
+More options for the director's Storage resource: `bacula_dir_storage_extra_options`.
+
 ### Storage Definitions
 bacula_sd_device_name: "RingBuffer"
 bacula_sd_media_type: "File"
