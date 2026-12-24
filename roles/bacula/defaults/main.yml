@@ -183,6 +183,10 @@ bacula_sd_device_name: "RingBuffer"
 bacula_sd_media_type: "File"
 # where to storge the volumes:
 bacula_sd_archive_device: "/var/bacula-volumes"
+# virtual disk autochanger: empty = single device (bacula_sd_device_name),
+# set = <name>-Dev1..N sharing archive device and media type
+bacula_sd_autochanger_name: ""
+bacula_sd_autochanger_device_count: 2
 bacula_dir_pool_name: "Files"
 bacula_dir_pool_label_format: "Bacula-Vol-"
 bacula_dir_pool_recycle: "yes"
@@ -225,6 +229,10 @@ bacula_fd_fileset_ignore_changes: False
 # (makes only sense if predefined template for bacula_sd_device_template should be used, if you override that template anyway, you need to add these options there):
 #bacula_sd_device_extra_options: |+
 #  Option1 = Value1
+
+# extend the director's Storage resource:
+# bacula_dir_storage_extra_options: |+
+#   Option1 = Value1
 
 # define extra systemwide filesets:
 # bacula_dir_fileset_extra_template: ""

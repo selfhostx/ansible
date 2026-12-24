@@ -30,11 +30,32 @@ Director {
 }
 
 
+{% if bacula_sd_autochanger_name | length > 0 %}
+Autochanger {
+  Name = {{ bacula_sd_autochanger_name }}
+  Device = {% for n in range(1, bacula_sd_autochanger_device_count | int + 1) %}{{ bacula_sd_autochanger_name }}-Dev{{ n }}{{ ", " if not loop.last }}{% endfor %}
+
+  Changer Device = /dev/null
+  Changer Command = ""
+}
+
+{% for n in range(1, bacula_sd_autochanger_device_count | int + 1) %}
+{% set bacula_sd_device_name = bacula_sd_autochanger_name ~ '-Dev' ~ n %}
+Device {
+
+{% include bacula_sd_device_template %}
+  Autochanger = yes
+
+}
+
+{% endfor %}
+{% else %}
 Device {
 
 {% include bacula_sd_device_template %}
 
 }
+{% endif %}
 
 #
 # Send all messages to the Director,
