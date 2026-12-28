@@ -3,8 +3,8 @@
 [Unit]
 Description=Semaphore Ansible
 Documentation=https://github.com/ansible-semaphore/semaphore
-Wants=network-online.target
-After=network-online.target
+Wants={{ semaphore_systemd_wants | join(' ') }}
+After={{ semaphore_systemd_after | join(' ') }}
 
 [Service]
 WorkingDirectory={{ semaphore_path }}

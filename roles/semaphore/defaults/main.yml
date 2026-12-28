@@ -103,6 +103,11 @@ semaphore_command: "{{ semaphore_executable }} --config {{ semaphore_config_path
 semaphore_version_dir: "{{ semaphore_executable }}_{{ semaphore_version }}"
 semaphore_identifier: "{{ semaphore_user }}"
 semaphore_systemd_unit_path: "/etc/systemd/system/{{ semaphore_identifier }}.service"
+# unit ordering, e.g. add mariadb.service when the database runs locally
+semaphore_systemd_wants:
+  - network-online.target
+semaphore_systemd_after:
+  - network-online.target
 
 # false: never restart the service (e.g. when updated from a semaphore task),
 # see fact semaphore_restart_needed
