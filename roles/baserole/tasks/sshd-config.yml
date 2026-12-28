@@ -5,7 +5,7 @@
     dest: "/etc/ssh/sshd_config"
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
     validate: "/usr/sbin/sshd -T -C user=root -C host=localhost -C addr=localhost -f %s"
   notify: Restart SSHD
   when:
@@ -18,7 +18,7 @@
     backup: true
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
   notify: Restart SSHD
   when:
     - baserole_openssh_sshd_opts is defined
@@ -42,6 +42,6 @@
     dest: /etc/ssh/sshrc
     owner: root
     group: root
-    mode: 0755
+    mode: "0755"
   when:
     - baserole_openssh_sshrc_enable|bool

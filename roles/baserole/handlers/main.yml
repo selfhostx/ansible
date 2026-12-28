@@ -33,6 +33,7 @@
 
 - name: Update Grub Config
   ansible.builtin.command: update-grub
+  changed_when: true
 
 - name: Restart journald
   ansible.builtin.systemd:
@@ -41,3 +42,4 @@
 
 - name: Update trusted CA
   ansible.builtin.command: "{{ baserole_ca_update_command }}"
+  changed_when: true

@@ -45,10 +45,11 @@ baserole_manage_hosts_file: false
 baserole_manage_hostname: true
 baserole_check_a_record: true
 baserole_check_aaaa_record: true
-# hostname_a_record_not_default_ip_ignore: true
-hostname_a_record_not_default_ip_ignore: false
+# true: only warn when A/PTR records differ, false: fail
+# (old names hostname_*_not_default_ip_ignore still work)
+baserole_hostname_a_record_not_default_ip_ignore: "{{ hostname_a_record_not_default_ip_ignore | default(true) }}"
 baserole_check_reverserecord: true
-hostname_reverserecord_not_default_ip_ignore: true
+baserole_hostname_reverserecord_not_default_ip_ignore: "{{ hostname_reverserecord_not_default_ip_ignore | default(true) }}"
 
 # override hosts-template (if needed):
 baserole_manage_hosts_template: "hosts.j2"

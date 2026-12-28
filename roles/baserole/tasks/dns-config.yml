@@ -52,7 +52,7 @@
     dest: /etc/resolv.conf
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
     follow: true
 
 - name: Configure systemd-resolved (native config)
@@ -61,7 +61,7 @@
     dest: "{{ baserole_dns_systemd_resolved_config_target }}"
     owner: "{{ baserole_dns_systemd_resolved_config_owner }}"
     group: "{{ baserole_dns_systemd_resolved_config_group }}"
-    mode: '0644'
+    mode: "0644"
   when:
     - baserole_dns_resolver_daemon == "systemd-resolved"
   notify: Restart systemd-resolved
@@ -83,4 +83,5 @@
     - baserole_dns_resolver_daemon == "glibc"
     - ansible_facts.services[baserole_dns_systemd_resolved_servicename]['status'] is defined
     - ansible_facts.services[baserole_dns_systemd_resolved_servicename]['state'] is defined
-    - ansible_facts.services[baserole_dns_systemd_resolved_servicename]['status'] == 'enabled' or ansible_facts.services[baserole_dns_systemd_resolved_servicename]['state'] == 'running'
+    - ansible_facts.services[baserole_dns_systemd_resolved_servicename]['status'] == 'enabled' or
+      ansible_facts.services[baserole_dns_systemd_resolved_servicename]['state'] == 'running'

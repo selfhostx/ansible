@@ -11,25 +11,29 @@
   ansible.builtin.command: apt-get -y -o DPkg::options::="--force-confdef" -o DPkg::options::="--force-confold" upgrade
   environment:
     DEBIAN_FRONTEND: noninteractive
-  register: upgrade_output_debian
+    LC_ALL: C
+  register: baserole_upgrade_output_debian
+  changed_when: "'0 upgraded, 0 newly installed, 0 to remove' not in baserole_upgrade_output_debian.stdout"
   when:
     - ansible_os_family == "Debian"
 
 - name: Update Cache and Upgrade packages (RedHat family)
   ansible.builtin.dnf:
-    name: '*'
+    name: "*"
     state: latest # noqa package-latest
     update_cache: true
-  register: upgrade_output_redhat
+  register: baserole_upgrade_output_redhat
   when:
     - ansible_os_family == "RedHat"
 
 - name: Show upgrade stderr output (Debian)
   ansible.builtin.debug:
-    msg: "{{ upgrade_output_debian.stderr_lines }}"
-  when: upgrade_output_debian.stderr is defined and upgrade_output_debian.stderr | length > 0 and upgrade_output_debian.stderr != none
+    msg: "{{ baserole_upgrade_output_debian.stderr_lines }}"
+  when: baserole_upgrade_output_debian.stderr is defined and baserole_upgrade_output_debian.stderr | length > 0 and baserole_upgrade_output_debian.stderr !=
+    none
 
 - name: Show upgrade stderr (Redhat)
   ansible.builtin.debug:
-    msg: "{{ upgrade_output_redhat.stderr_lines }}"
-  when: upgrade_output_redhat.stderr is defined and upgrade_output_redhat.stderr | length > 0 and upgrade_output_redhat.stderr != none
+    msg: "{{ baserole_upgrade_output_redhat.stderr_lines }}"
+  when: baserole_upgrade_output_redhat.stderr is defined and baserole_upgrade_output_redhat.stderr | length > 0 and baserole_upgrade_output_redhat.stderr !=
+    none
