@@ -15,31 +15,31 @@
 # yamllint disable rule:colons
 - name: Manage user accounts
   ansible.builtin.user:
-    name:               '{{ item.user }}'
-    group:              '{{ item.group_primary      | d(omit) }}'
-    groups:             '{{ item.group_secondary    | d(omit) }}'
-    append:             '{{ item.group_append_group | d(omit) }}'
-    home:               '{{ item.home               | d(omit) }}'
-    uid:                '{{ item.uid                | d(omit) }}'
-    state:              '{{ item.state              | d("present") }}'
-    comment:            '{{ item.comment            | d(omit) }}'
-    password:           '{{ item.password           | d("*") }}'
-    update_password:    '{{ item.update_password    | d("on_create") }}'
-    system:             '{{ item.system             | d(omit) }}'
-    shell:              '{{ item.shell              | d(omit) }}'
-    create_home:        '{{ item.create_home        | d(omit) }}'
-    move_home:          '{{ item.move_home          | d(omit) }}'
-    skeleton:           '{{ item.skeleton           | d(omit) }}'
-    expires:            '{{ item.expires            | d(omit) }}'
-    remove:             '{{ item.remove             | d(omit) }}'
-    force:              '{{ item.force              | d(omit) }}'
-    non_unique:         '{{ item.non_unique         | d(omit) }}'
-    generate_ssh_key:   '{{ item.generate_ssh_key   | d(omit) }}'
-    ssh_key_bits:       '{{ item.ssh_key_bits       | d(omit) }}'
-    ssh_key_comment:    '{{ item.ssh_key_comment    | d(omit) }}'
-    ssh_key_file:       '{{ item.ssh_key_file_name  | d(omit) }}'
-    ssh_key_passphrase: '{{ item.ssh_key_passphrase | d(omit) }}'
-    ssh_key_type:       '{{ item.ssh_key_type       | d(omit) }}'
+    name: "{{ item.user }}"
+    group: "{{ item.group_primary | d(omit) }}"
+    groups: "{{ item.group_secondary | d(omit) }}"
+    append: "{{ item.group_append_group | d(omit) }}"
+    home: "{{ item.home | d(omit) }}"
+    uid: "{{ item.uid | d(omit) }}"
+    state: '{{ item.state | d("present") }}'
+    comment: "{{ item.comment | d(omit) }}"
+    password: '{{ item.password | d("*") }}'
+    update_password: '{{ item.update_password | d("on_create") }}'
+    system: "{{ item.system | d(omit) }}"
+    shell: "{{ item.shell | d(omit) }}"
+    create_home: "{{ item.create_home | d(omit) }}"
+    move_home: "{{ item.move_home | d(omit) }}"
+    skeleton: "{{ item.skeleton | d(omit) }}"
+    expires: "{{ item.expires | d(omit) }}"
+    remove: "{{ item.remove | d(omit) }}"
+    force: "{{ item.force | d(omit) }}"
+    non_unique: "{{ item.non_unique | d(omit) }}"
+    generate_ssh_key: "{{ item.generate_ssh_key | d(omit) }}"
+    ssh_key_bits: "{{ item.ssh_key_bits | d(omit) }}"
+    ssh_key_comment: "{{ item.ssh_key_comment | d(omit) }}"
+    ssh_key_file: "{{ item.ssh_key_file_name | d(omit) }}"
+    ssh_key_passphrase: "{{ item.ssh_key_passphrase | d(omit) }}"
+    ssh_key_type: "{{ item.ssh_key_type | d(omit) }}"
   when:
     - item.skip_this_user is undefined or not item.skip_this_user | bool
     - not baserole_skip_this_user | bool
@@ -88,7 +88,7 @@
         state: directory
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: 0700
+        mode: "0700"
       tags:
         - pubkey
         - ssh
@@ -99,7 +99,7 @@
         dest: "/home/{{ item.user }}/{{ item.ssh_key_file_name }}"
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: '0700'
+        mode: "0700"
       no_log: true
       when:
         - item.ssh_key_file_content is defined
@@ -110,13 +110,13 @@
         - pubkey
         - ssh
 
-    - name:  Copy pubkeys from file to authorized_keys (for users)
+    - name: Copy pubkeys from file to authorized_keys (for users)
       ansible.builtin.template:
         src: "{{ item.ssh_authorizedkeys_file }}"
         dest: "/home/{{ item.user }}/.ssh/authorized_keys"
         owner: "{{ item.user }}"
         group: "{{ item.group_primary | default(item.user) }}"
-        mode: 0600
+        mode: "0600"
       when:
         - item.ssh_authorizedkeys_file is defined
         - item.ssh_authorizedkeys_file|length > 0
@@ -144,8 +144,8 @@
         dest: "/etc/sudoers.d/{{ item.sudofilename | default(item.user) }}"
         owner: root
         group: root
-        mode: 0640
-        validate: 'visudo -cf %s'
+        mode: "0640"
+        validate: "visudo -cf %s"
       when:
         - item.sudo_pass is defined
         - item.sudo_pass
@@ -159,8 +159,8 @@
         dest: "/etc/sudoers.d/{{ item.sudofilename | default(item.user) }}"
         owner: root
         group: root
-        mode: 0640
-        validate: 'visudo -cf %s'
+        mode: "0640"
+        validate: "visudo -cf %s"
       when:
         - item.sudo_nopass is defined
         - item.sudo_nopass
@@ -173,7 +173,7 @@
         dest: "/home/{{ item.user }}/.bashrc"
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: '0600'
+        mode: "0600"
       when:
         - baserole_bashrc_configure
         - item.shell == "/bin/bash"
@@ -186,7 +186,7 @@
         dest: "/home/{{ item.user }}/.vimrc"
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: '0600'
+        mode: "0600"
       when:
         - baserole_vimrc_configure
         - item.default_editor is defined and item.default_editor == "vi" or baserole_default_editor == "vim"
@@ -199,7 +199,7 @@
         dest: "/home/{{ item.user }}/.nanorc"
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: '0600'
+        mode: "0600"
       when:
         - baserole_nanorc_configure
         - item.default_editor is defined and item.default_editor == "nano" or baserole_default_editor == "nano"
@@ -212,7 +212,7 @@
         state: directory
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: '0750'
+        mode: "0750"
       when:
         - baserole_htoprc_configure
       tags:
@@ -224,7 +224,7 @@
         dest: "/home/{{ item.user }}/.config/htop/htoprc"
         owner: "{{ item.user }}"
         group: "{{ item.user }}"
-        mode: '0600'
+        mode: "0600"
       when:
         - baserole_htoprc_configure
       tags:

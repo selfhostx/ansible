@@ -1,10 +1,9 @@
 ---
-
 - name: Set /etc/systemd/journald.conf
   ansible.builtin.template:
     src: "{{ baserole_journald_template }}"
     dest: /etc/systemd/journald.conf
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"
   notify: Restart journald

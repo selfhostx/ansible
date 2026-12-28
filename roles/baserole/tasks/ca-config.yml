@@ -8,11 +8,11 @@
 
 - name: Copy certificate authorities to trusted ca path of the OS
   ansible.builtin.copy:
-    src: '{{ item }}'
-    dest: '{{ baserole_ca_path }}/'
+    src: "{{ item }}"
+    dest: "{{ baserole_ca_path }}/"
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
   #with_fileglob:
   #  - files/ca/*
   with_fileglob: "{{ baserole_ca_files }}"

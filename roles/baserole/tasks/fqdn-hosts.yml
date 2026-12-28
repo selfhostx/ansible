@@ -5,18 +5,18 @@
     - fqdn
     - network
   block:
-
     # requires dnspython on master: pip install dnspython / pip3 install dnspython or via packages python3-dnspython
     - name: Set Hostname from inventory (requires dnspython on ansible controller)
       ansible.builtin.copy:
         content: "{{ inventory_hostname_short }}"
         dest: /etc/hostname
-        mode: '0644'
-      register: hostname_file
+        mode: "0644"
+      register: baserole_hostname_file
 
     - name: Change hostname on running system
       ansible.builtin.command: hostname -F /etc/hostname
-      when: hostname_file.changed
+      changed_when: true
+      when: baserole_hostname_file is changed  # noqa: no-handler
 
 - name: Tests for reverse record
   when: baserole_check_reverserecord|bool
@@ -25,110 +25,121 @@
     - hostsfile
     - network
   block:
-
     - name: Gather facts a second time
       ansible.builtin.setup:
 
     - name: Gather A-Record
       ansible.builtin.set_fact:
-        hostname_a_record: "{{ lookup('community.general.dig', '{{ inventory_hostname }}', 'qtype=A') }}"
+        baserole_hostname_a_record: "{{ lookup('community.general.dig', inventory_hostname, 'qtype=A') }}"
       when:
         - baserole_check_a_record
         - baserole_ipv4_enable
 
     - name: Gather AAAA-Record
       ansible.builtin.set_fact:
-        hostname_aaaa_record: "{{ lookup('community.general.dig', '{{ inventory_hostname }}', 'qtype=AAAA') }}"
+        baserole_hostname_aaaa_record: "{{ lookup('community.general.dig', inventory_hostname, 'qtype=AAAA') }}"
       when:
         - baserole_check_aaaa_record
         - baserole_ipv6_enable
 
     - name: Gather Reverse-Record (v4)
       ansible.builtin.set_fact:
-        hostname_reverse_record_v4: "{{ lookup('community.general.dig', '{{ ansible_default_ipv4.address }}', 'qtype=PTR') }}"
+        baserole_hostname_reverse_record_v4: "{{ lookup('community.general.dig', ansible_default_ipv4.address, 'qtype=PTR') }}"
       when:
         - baserole_check_reverserecord
         - baserole_ipv4_enable
-      ignore_errors: true
+      ignore_errors: true  # noqa: ignore-errors
 
     - name: Gather Reverse-Record (v6)
       ansible.builtin.set_fact:
-        hostname_reverse_record_v6: "{{ lookup('community.general.dig', '{{ ansible_default_ipv6.address }}', 'qtype=PTR') }}"
+        baserole_hostname_reverse_record_v6: "{{ lookup('community.general.dig', ansible_default_ipv6.address, 'qtype=PTR') }}"
       when:
         - baserole_check_reverserecord
         - baserole_ipv6_enable
-      ignore_errors: true
+      ignore_errors: true  # noqa: ignore-errors
 
+    # Warnings are debug output; a differing A-Record fails unless
+    # baserole_hostname_a_record_not_default_ip_ignore is true.
     - name: Warn if domainname has no A-Record
-      ansible.builtin.fail:
-        msg: "Warning - A-Record for does not exist for {{ inventory_hostname }}"
+      ansible.builtin.debug:
+        msg: "Warning - A-Record does not exist for {{ inventory_hostname }}"
       when:
         - baserole_check_a_record
         - baserole_ipv4_enable
-        - hostname_a_record == "NXDOMAIN"
-      ignore_errors: true
+        - baserole_hostname_a_record == "NXDOMAIN"
 
-    - name: Warn (or fail) if domainname has different A-Record than default IPv4-Address
-      ansible.builtin.fail:
-        msg: "A-Record for {{ inventory_hostname }} is set to {{ hostname_a_record }}"
+    - name: Check A-Record against default IPv4-Address
       when:
         - baserole_check_a_record
         - baserole_ipv4_enable
-        - hostname_a_record is defined
-        - hostname_a_record|length > 0
+        - baserole_hostname_a_record is defined
+        - baserole_hostname_a_record | length > 0
         - ansible_default_ipv4.address is defined
-        - ansible_default_ipv4.address|length > 0
-        - hostname_a_record != ansible_default_ipv4.address
-        - not hostname_a_record == "NXDOMAIN"
-      ignore_errors: "{{ hostname_reverserecord_not_default_ip_ignore }}"
+        - ansible_default_ipv4.address | length > 0
+        - baserole_hostname_a_record != ansible_default_ipv4.address
+        - not baserole_hostname_a_record == "NXDOMAIN"
+      block:
+        - name: Warn if domainname has different A-Record than default IPv4-Address
+          ansible.builtin.debug:
+            msg: "Warning - A-Record for {{ inventory_hostname }} is set to {{ baserole_hostname_a_record }}"
+          when: baserole_hostname_a_record_not_default_ip_ignore | bool
+
+        - name: Fail if domainname has different A-Record than default IPv4-Address
+          ansible.builtin.fail:
+            msg: "A-Record for {{ inventory_hostname }} is set to {{ baserole_hostname_a_record }}"
+          when: not baserole_hostname_a_record_not_default_ip_ignore | bool
 
     - name: Warn if host has no Reverse-Record (v4)
-      ansible.builtin.fail:
-        msg: "Warning - Reverse-Record is {{ hostname_reverse_record_v4 }}"
+      ansible.builtin.debug:
+        msg: "Warning - Reverse-Record is {{ baserole_hostname_reverse_record_v4 | default('missing') }}"
       when:
         - baserole_check_reverserecord
         - baserole_ipv4_enable
-        - hostname_reverse_record_v4 is undefined or hostname_reverse_record_v4 == "NXDOMAIN"
-      ignore_errors: true
+        - baserole_hostname_reverse_record_v4 is undefined or baserole_hostname_reverse_record_v4 == "NXDOMAIN"
 
     - name: Warn if host has no Reverse-Record (v6)
-      ansible.builtin.fail:
-        msg: "Warning - Reverse-Record is {{ hostname_reverse_record_v6 }}"
+      ansible.builtin.debug:
+        msg: "Warning - Reverse-Record is {{ baserole_hostname_reverse_record_v6 | default('missing') }}"
       when:
         - baserole_check_reverserecord
         - baserole_ipv6_enable
-        - hostname_reverse_record_v6 == "NXDOMAIN"
-      ignore_errors: true
+        - baserole_hostname_reverse_record_v6 is undefined or baserole_hostname_reverse_record_v6 == "NXDOMAIN"
 
-    - name: Warn if host has different Reverse-Record (v4)
-      ansible.builtin.fail:
-        msg: "Warning - Reverse-Record is {{ hostname_reverse_record_v4 }}"
+    - name: Check Reverse-Record against inventory_hostname (v4)
       when:
         - baserole_check_reverserecord
         - baserole_ipv4_enable
-        - hostname_reverse_record_v4 != inventory_hostname + '.'
-        - not hostname_reverse_record_v4 == "NXDOMAIN"
-      ignore_errors: true
+        - baserole_hostname_reverse_record_v4 is defined
+        - baserole_hostname_reverse_record_v4 != inventory_hostname + '.'
+        - not baserole_hostname_reverse_record_v4 == "NXDOMAIN"
+      block:
+        - name: Warn if host has different Reverse-Record (v4)
+          ansible.builtin.debug:
+            msg: "Warning - Reverse-Record is {{ baserole_hostname_reverse_record_v4 }}"
+          when: baserole_hostname_reverserecord_not_default_ip_ignore | bool
 
-    - name: Warn if host has different Reverse-Record (v6)
-      ansible.builtin.fail:
-        msg: "Warning - Reverse-Record is {{ hostname_reverse_record_v6 }}"
+        - name: Fail if host has different Reverse-Record (v4)
+          ansible.builtin.fail:
+            msg: "Reverse-Record is {{ baserole_hostname_reverse_record_v4 }}"
+          when: not baserole_hostname_reverserecord_not_default_ip_ignore | bool
+
+    - name: Check Reverse-Record against inventory_hostname (v6)
       when:
         - baserole_check_reverserecord
         - baserole_ipv6_enable
-        - hostname_reverse_record_v6 != inventory_hostname + '.'
-        - not hostname_reverse_record_v6 == "NXDOMAIN"
-      ignore_errors: true
+        - baserole_hostname_reverse_record_v6 is defined
+        - baserole_hostname_reverse_record_v6 != inventory_hostname + '.'
+        - not baserole_hostname_reverse_record_v6 == "NXDOMAIN"
+      block:
+        - name: Warn if host has different Reverse-Record (v6)
+          ansible.builtin.debug:
+            msg: "Warning - Reverse-Record is {{ baserole_hostname_reverse_record_v6 }}"
+          when: baserole_hostname_reverserecord_not_default_ip_ignore | bool
 
-    - name: Fail if FQDN is not inventory_hostname
-      ansible.builtin.fail:
-        msg: "Failing - FQDN is not set up properly"
-      when:
-        - ansible_hostname is not defined
-        - ansible_hostname|length = 0
-        - ansible_hostname == none
-        - ansible_hostname != inventory_hostname
-      ignore_errors: true
+        - name: Fail if host has different Reverse-Record (v6)
+          ansible.builtin.fail:
+            msg: "Reverse-Record is {{ baserole_hostname_reverse_record_v6 }}"
+          when: not baserole_hostname_reverserecord_not_default_ip_ignore | bool
 
 # tasks from mrlesmithjr.etc-hosts (License: MIT) START
 # https://github.com/mrlesmithjr/ansible-etc-hosts/blob/master/tasks/main.yml
@@ -144,8 +155,8 @@
       ansible.builtin.dnf:
         name: "{{ baserole_redhat_hosts_required_packages }}"
         state: present
-      register: result
-      until: result is successful
+      register: baserole_hosts_prereq_result
+      until: baserole_hosts_prereq_result is successful
       when:
         - ansible_os_family == "RedHat"
         - ansible_distribution != "Fedora"
@@ -154,8 +165,8 @@
       ansible.builtin.dnf:
         name: "{{ baserole_redhat_hosts_required_packages }}"
         state: present
-      register: result
-      until: result is successful
+      register: baserole_hosts_prereq_result
+      until: baserole_hosts_prereq_result is successful
       when:
         - ansible_os_family == "RedHat"
         - ansible_distribution == "Fedora"
@@ -166,5 +177,5 @@
         dest: "/etc/hosts"
         owner: root
         group: root
-        mode: '0644'
+        mode: "0644"
 # tasks from mrlesmithjr.etc-hosts END

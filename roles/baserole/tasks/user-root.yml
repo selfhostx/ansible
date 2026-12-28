@@ -12,7 +12,7 @@
   ansible.builtin.template:
     src: "{{ baserole_bashrc_template }}"
     dest: "/root/.bashrc"
-    mode: '0600'
+    mode: "0600"
   when:
     - baserole_bashrc_configure
   tags:
@@ -22,7 +22,7 @@
   ansible.builtin.template:
     src: "{{ baserole_vimrc_template }}"
     dest: "/root/.vimrc"
-    mode: '0600'
+    mode: "0600"
   when:
     - baserole_vimrc_configure
     - baserole_default_editor == "vim"
@@ -33,7 +33,7 @@
   ansible.builtin.template:
     src: "{{ baserole_nanorc_template }}"
     dest: "/root/.nanorc"
-    mode: '0600'
+    mode: "0600"
   when:
     - baserole_nanorc_configure
     - baserole_default_editor == "nano"
@@ -46,7 +46,7 @@
     state: directory
     owner: "root"
     group: "root"
-    mode: '0700'
+    mode: "0700"
   tags:
     - ssh
     - userlocal
@@ -57,7 +57,7 @@
     dest: "/root/{{ baserole_root_ssh_key_file_name }}"
     owner: "root"
     group: "root"
-    mode: '0600'
+    mode: "0600"
   no_log: true
   when:
     - baserole_root_ssh_key_file_content is defined
@@ -72,7 +72,7 @@
     dest: "/root/.ssh/authorized_keys"
     owner: root
     group: root
-    mode: '0600'
+    mode: "0600"
   when:
     - baserole_root_authorizedkeys is defined
   tags:

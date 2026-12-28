@@ -3,11 +3,11 @@
 # yamllint disable rule:colons
 - name: Manage group
   ansible.builtin.group:
-    name:               '{{ item.groupname }}'
-    gid:                '{{ item.gid         | d(omit) }}'
-    state:              '{{ item.state       | d("present") }}'
-    non_unique:         '{{ item.non_unique  | d(omit) }}'
-    system:             '{{ item.system      | d(omit) }}'
+    name: "{{ item.groupname }}"
+    gid: "{{ item.gid | d(omit) }}"
+    state: '{{ item.state | d("present") }}'
+    non_unique: "{{ item.non_unique | d(omit) }}"
+    system: "{{ item.system | d(omit) }}"
 # yamllint enable rule:colons
 
 - name: Grant group sudo with password (when enabled)
@@ -16,8 +16,8 @@
     dest: /etc/sudoers.d/{{ item.sudofilename | default(item.groupname) }}
     owner: root
     group: root
-    mode: 0640
-    validate: 'visudo -cf %s'
+    mode: "0640"
+    validate: "visudo -cf %s"
   when:
     - item.sudo_pass is defined
     - item.sudo_pass|bool
@@ -32,8 +32,8 @@
     dest: /etc/sudoers.d/{{ item.sudofilename | default(item.groupname) }}
     owner: root
     group: root
-    mode: 0640
-    validate: 'visudo -cf %s'
+    mode: "0640"
+    validate: "visudo -cf %s"
   when:
     - item.sudo_nopass is defined
     - item.sudo_nopass|bool

@@ -15,7 +15,7 @@
   ansible.builtin.dnf:
     name: "{{ baserole_package_defaults_redhat }}"
     state: present
-    install_weak_deps: "{{ baserole_package_install_recommends_and_suggestions  }}"
+    install_weak_deps: "{{ baserole_package_install_recommends_and_suggestions }}"
   when:
     - ansible_os_family == "RedHat"
 

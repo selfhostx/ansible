@@ -27,7 +27,7 @@
     dest: "{{ baserole_ntp_systemd_timesyncd_config_target }}"
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
   notify: "Restart systemd-timesyncd"
   when:
     - baserole_ntp_daemon == "systemd-timesyncd"
